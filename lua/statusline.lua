@@ -45,7 +45,6 @@ local function set_highlights()
 	for mode, src in pairs(mode_colors) do
 		local color = get(src, "fg")
 		vim.api.nvim_set_hl(0, "StlMode_" .. mode, { fg = dark, bg = color, bold = true })
-		vim.api.nvim_set_hl(0, "StlModeSep_" .. mode, { fg = color, bg = bg })
 	end
 	local function fg_of(name, src)
 		vim.api.nvim_set_hl(0, name, { fg = get(src, "fg"), bg = bg })
@@ -91,7 +90,7 @@ local modes = {
 local function mode()
 	local m = vim.api.nvim_get_mode().mode
 	local info = modes[m] or modes[m:sub(1, 1)] or { m, "normal" }
-	return hl("StlMode_" .. info[2], " " .. info[1] .. " ") .. hl("StlModeSep_" .. info[2], "\u{e0b4}")
+	return hl("StlMode_" .. info[2], " " .. info[1] .. " ")
 end
 
 -- ── git (branch + diff stats, fetched async per buffer) ─────────────────
