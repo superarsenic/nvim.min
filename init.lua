@@ -80,6 +80,8 @@ vim.pack.add({
     { src = "https://github.com/mason-org/mason.nvim" },
     { src = "https://github.com/WhoIsSethDaniel/mason-tool-installer.nvim" },
     { src = "https://github.com/stevearc/conform.nvim" },
+    -- completion; 1.* pins to releases so the prebuilt fuzzy matcher is downloaded
+    { src = "https://github.com/saghen/blink.cmp", version = vim.version.range("1.*") },
 })
 
 require("mini.pick").setup()
@@ -114,6 +116,7 @@ wk.add({
 
 require("treesitter")
 require("lsp")
+require("completion")
 require("format")
 require("typst_preview")
 
