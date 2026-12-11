@@ -1,69 +1,95 @@
--- Git branch function with caching and Nerd Font icon
-local cached_branch = ""
-local last_check = 0
-local function git_branch()
-	local now = vim.uv.now()
-	if now - last_check > 5000 then -- Check every 5 seconds
-		cached_branch = vim.fn.system("git branch --show-current 2>/dev/null | tr -d '\n'")
-		last_check = now
+-- 0=================================================0
+--                     STATUSLINE
+-- 0=================================================0
+-- With laststatus=3 there is a single global statusline, so it is set once.
+
+local group = vim.api.nvim_create_augroup("UserStatusline", { clear = true })
+
+-- Git branch of the current file's directory, looked up asynchronously and
+-- cached per buffer (refreshed on BufEnter / FocusGained / after writes).
+local function update_branch(buf)
+	if not vim.api.nvim_buf_is_valid(buf) or vim.bo[buf].buftype ~= "" then
+		return
 	end
-	if cached_branch ~= "" then
-		return " \u{e725} " .. cached_branch .. " " -- nf-dev-git_branch
+	local name = vim.api.nvim_buf_get_name(buf)
+	local dir = name ~= "" and vim.fs.dirname(name) or vim.uv.cwd()
+	if not dir or not vim.uv.fs_stat(dir) then
+		return
+	end
+	vim.system({ "git", "branch", "--show-current" }, { cwd = dir, text = true }, function(res)
+		local branch = res.code == 0 and vim.trim(res.stdout or "") or ""
+		vim.schedule(function()
+			if vim.api.nvim_buf_is_valid(buf) then
+				vim.b[buf].git_branch = branch
+				vim.cmd.redrawstatus()
+			end
+		end)
+	end)
+end
+
+vim.api.nvim_create_autocmd({ "BufEnter", "FocusGained", "BufWritePost" }, {
+	group = group,
+	callback = function(args)
+		update_branch(args.buf)
+	end,
+})
+
+local function git_branch()
+	local branch = vim.b.git_branch
+	if branch and branch ~= "" then
+		return " \u{e725} " .. branch .. " " -- nf-dev-git_branch
 	end
 	return ""
 end
 
--- File type with Nerd Font icon
+local icons = {
+	lua = "\u{e620} ", -- nf-dev-lua
+	python = "\u{e73c} ", -- nf-dev-python
+	javascript = "\u{e74e} ", -- nf-dev-javascript
+	typescript = "\u{e628} ", -- nf-dev-typescript
+	javascriptreact = "\u{e7ba} ",
+	typescriptreact = "\u{e7ba} ",
+	html = "\u{e736} ", -- nf-dev-html5
+	css = "\u{e749} ", -- nf-dev-css3
+	scss = "\u{e749} ",
+	json = "\u{e60b} ", -- nf-dev-json
+	markdown = "\u{e73e} ", -- nf-dev-markdown
+	vim = "\u{e62b} ", -- nf-dev-vim
+	sh = "\u{f489} ", -- nf-oct-terminal
+	bash = "\u{f489} ",
+	zsh = "\u{f489} ",
+	rust = "\u{e7a8} ", -- nf-dev-rust
+	go = "\u{e724} ", -- nf-dev-go
+	c = "\u{e61e} ", -- nf-dev-c
+	cpp = "\u{e61d} ", -- nf-dev-cplusplus
+	java = "\u{e738} ", -- nf-dev-java
+	php = "\u{e73d} ", -- nf-dev-php
+	ruby = "\u{e739} ", -- nf-dev-ruby
+	swift = "\u{e755} ", -- nf-dev-swift
+	kotlin = "\u{e634} ",
+	dart = "\u{e798} ",
+	elixir = "\u{e62d} ",
+	haskell = "\u{e777} ",
+	sql = "\u{e706} ",
+	yaml = "\u{f481} ",
+	toml = "\u{e615} ",
+	xml = "\u{f05c} ",
+	dockerfile = "\u{f308} ", -- nf-linux-docker
+	gitcommit = "\u{f418} ", -- nf-oct-git_commit
+	gitconfig = "\u{f1d3} ", -- nf-fa-git
+	vue = "\u{f0844} ", -- nf-md-vuejs
+	svelte = "\u{e697} ",
+	astro = "\u{e6b3} ", -- nf-seti-astro
+}
+
 local function file_type()
 	local ft = vim.bo.filetype
-	local icons = {
-		lua = "\u{e620} ", -- nf-dev-lua
-		python = "\u{e73c} ", -- nf-dev-python
-		javascript = "\u{e74e} ", -- nf-dev-javascript
-		typescript = "\u{e628} ", -- nf-dev-typescript
-		javascriptreact = "\u{e7ba} ",
-		typescriptreact = "\u{e7ba} ",
-		html = "\u{e736} ", -- nf-dev-html5
-		css = "\u{e749} ", -- nf-dev-css3
-		scss = "\u{e749} ",
-		json = "\u{e60b} ", -- nf-dev-json
-		markdown = "\u{e73e} ", -- nf-dev-markdown
-		vim = "\u{e62b} ", -- nf-dev-vim
-		sh = "\u{f489} ", -- nf-oct-terminal
-		bash = "\u{f489} ",
-		zsh = "\u{f489} ",
-		rust = "\u{e7a8} ", -- nf-dev-rust
-		go = "\u{e724} ", -- nf-dev-go
-		c = "\u{e61e} ", -- nf-dev-c
-		cpp = "\u{e61d} ", -- nf-dev-cplusplus
-		java = "\u{e738} ", -- nf-dev-java
-		php = "\u{e73d} ", -- nf-dev-php
-		ruby = "\u{e739} ", -- nf-dev-ruby
-		swift = "\u{e755} ", -- nf-dev-swift
-		kotlin = "\u{e634} ",
-		dart = "\u{e798} ",
-		elixir = "\u{e62d} ",
-		haskell = "\u{e777} ",
-		sql = "\u{e706} ",
-		yaml = "\u{f481} ",
-		toml = "\u{e615} ",
-		xml = "\u{f05c} ",
-		dockerfile = "\u{f308} ", -- nf-linux-docker
-		gitcommit = "\u{f418} ", -- nf-oct-git_commit
-		gitconfig = "\u{f1d3} ", -- nf-fa-git
-		vue = "\u{fd42} ", -- nf-md-vuejs
-		svelte = "\u{e697} ",
-		astro = "\u{e628} ",
-	}
-
 	if ft == "" then
 		return " \u{f15b} " -- nf-fa-file_o
 	end
-
-	return ((icons[ft] or " \u{f15b} ") .. ft)
+	return (icons[ft] or " \u{f15b} ") .. ft
 end
 
--- File size with Nerd Font icon
 local function file_size()
 	local size = vim.fn.getfsize(vim.fn.expand("%"))
 	if size < 0 then
@@ -80,63 +106,52 @@ local function file_size()
 	return " \u{f016} " .. size_str .. " " -- nf-fa-file_o
 end
 
--- Mode indicators with Nerd Font icons
+local modes = {
+	n = " \u{f121}  NORMAL",
+	i = " \u{f11c}  INSERT",
+	v = " \u{f0168} VISUAL",
+	V = " \u{f0168} V-LINE",
+	["\22"] = " \u{f0168} V-BLOCK",
+	c = " \u{f120} COMMAND",
+	s = " \u{f0c5} SELECT",
+	S = " \u{f0c5} S-LINE",
+	["\19"] = " \u{f0c5} S-BLOCK",
+	R = " \u{f044} REPLACE",
+	r = " \u{f044} REPLACE",
+	["!"] = " \u{f489} SHELL",
+	t = " \u{f120} TERMINAL",
+}
+
 local function mode_icon()
 	local mode = vim.fn.mode()
-	local modes = {
-		n = " \u{f121}  NORMAL",
-		i = " \u{f11c}  INSERT",
-		v = " \u{f0168} VISUAL",
-		V = " \u{f0168} V-LINE",
-		["\22"] = " \u{f0168} V-BLOCK",
-		c = " \u{f120} COMMAND",
-		s = " \u{f0c5} SELECT",
-		S = " \u{f0c5} S-LINE",
-		["\19"] = " \u{f0c5} S-BLOCK",
-		R = " \u{f044} REPLACE",
-		r = " \u{f044} REPLACE",
-		["!"] = " \u{f489} SHELL",
-		t = " \u{f120} TERMINAL",
-	}
 	return modes[mode] or (" \u{f059} " .. mode)
 end
 
-_G.mode_icon = mode_icon
-_G.git_branch = git_branch
-_G.file_type = file_type
-_G.file_size = file_size
+_G.Statusline = {
+	mode_icon = mode_icon,
+	git_branch = git_branch,
+	file_type = file_type,
+	file_size = file_size,
+}
 
-vim.cmd([[
-  highlight StatusLineBold gui=bold cterm=bold
-]])
-
--- Function to change statusline based on window focus
-local function setup_dynamic_statusline()
-	vim.api.nvim_create_autocmd({ "WinEnter", "BufEnter" }, {
-		callback = function()
-			vim.opt_local.statusline = table.concat({
-				"  ",
-				"%#StatusLineBold#",
-				"%{v:lua.mode_icon()}",
-				"%#StatusLine#",
-				" \u{e0b1} %f %h%m%r", -- nf-pl-left_hard_divider
-				"%{v:lua.git_branch()}",
-				"\u{e0b1} ", -- nf-pl-left_hard_divider
-				"%{v:lua.file_type()}",
-				" \u{e0b1} ", -- nf-pl-left_hard_divider
-				"%{v:lua.file_size()}",
-				"%=", -- Right-align everything after this
-			" %l:%c ", -- line:col
-		})
-	end,
-})
-vim.api.nvim_set_hl(0, "StatusLineBold", { bold = true })
-
-	vim.api.nvim_create_autocmd({ "WinLeave", "BufLeave" }, {
-		callback = function()
-			vim.opt_local.statusline = "  %f %h%m%r \u{e0b1} %{v:lua.file_type()} %=  %l:%c "
-		end,
-	})
+-- The colorscheme clears custom highlight groups, so re-apply after each one.
+local function set_hl()
+	vim.api.nvim_set_hl(0, "StatusLineBold", { bold = true })
 end
+set_hl()
+vim.api.nvim_create_autocmd("ColorScheme", { group = group, callback = set_hl })
 
-setup_dynamic_statusline()
+vim.o.statusline = table.concat({
+	"  ",
+	"%#StatusLineBold#",
+	"%{v:lua.Statusline.mode_icon()}",
+	"%#StatusLine#",
+	" \u{e0b1} %f %h%m%r", -- nf-pl-left_soft_divider
+	"%{v:lua.Statusline.git_branch()}",
+	"\u{e0b1} ",
+	"%{v:lua.Statusline.file_type()}",
+	" \u{e0b1} ",
+	"%{v:lua.Statusline.file_size()}",
+	"%=", -- right-align everything after this
+	" %l:%c ", -- line:col
+})

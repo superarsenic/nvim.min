@@ -41,10 +41,12 @@ vim.pack.add({
     -- other
     { src = "https://github.com/stevearc/oil.nvim" },
     { src = "https://github.com/echasnovski/mini.pick" },
+    { src = "https://github.com/echasnovski/mini.pairs" },
     { src = "https://github.com/folke/which-key.nvim" },
 })
 
 require("mini.pick").setup()
+require("mini.pairs").setup()
 require("oil").setup()
 
 vim.cmd("colorscheme vague")

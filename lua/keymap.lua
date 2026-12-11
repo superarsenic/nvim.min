@@ -51,14 +51,14 @@ vim.keymap.set("n", "<leader>pa", function() -- show file path
 end, { desc = "Copy full file path" })
 
 
-vim.keymap.set("n", "<leader>o", ":update<CR> :source<CR>")
-vim.keymap.set("n", "<leader>w", ":write<CR>")
-vim.keymap.set("n", "<leader>q", ":quit<CR>")
-vim.keymap.set("n", "<leader>f", ":Pick files<CR>")
-vim.keymap.set("n", "<leader>h", ":Pick help<CR>")
-vim.keymap.set("n", "<leader>e", ":Oil<CR>", { desc = "Explore" })
-vim.keymap.set({ "n", "v", "x" }, "<leader>y", '"+y<CR>', { desc = "Yank to Clipboard" })
-vim.keymap.set({ "n", "v", "x" }, "<leader>d", '"+d<CR>', { desc = "Delete to Clipboard"})
+vim.keymap.set("n", "<leader>o", "<cmd>update<CR><cmd>source<CR>", { desc = "Save and source current file" })
+vim.keymap.set("n", "<leader>w", "<cmd>write<CR>", { desc = "Write" })
+vim.keymap.set("n", "<leader>q", "<cmd>quit<CR>", { desc = "Quit" })
+vim.keymap.set("n", "<leader>f", "<cmd>Pick files<CR>", { desc = "Pick files" })
+vim.keymap.set("n", "<leader>h", "<cmd>Pick help<CR>", { desc = "Pick help" })
+vim.keymap.set("n", "<leader>e", "<cmd>Oil<CR>", { desc = "Explore" })
+vim.keymap.set({ "n", "x" }, "<leader>y", '"+y', { desc = "Yank to clipboard" })
+vim.keymap.set({ "n", "x" }, "<leader>d", '"+d', { desc = "Delete to clipboard" })
 
 -- WRAP
 vim.keymap.set("x", '<leader>"', '<Esc>`>a"<Esc>`<i"', { desc = 'Wrap selection in " "' })
@@ -67,8 +67,4 @@ vim.keymap.set("x", '<leader>{', '<Esc>`>a}<Esc>`<i{', { desc = "Wrap selection 
 vim.keymap.set("x", '<leader>(', '<Esc>`>a)<Esc>`<i(', { desc = "Wrap selection in ( )" })
 vim.keymap.set("x", '<leader><', '<Esc>`>a><Esc>`<i<', { desc = "Wrap selection in < >" })
 
-vim.keymap.set('i', '(', '()<Left>', { noremap = true })
-vim.keymap.set('i', '[', '[]<Left>', { noremap = true })
-vim.keymap.set('i', '{', '{}<Left>', { noremap = true })
-vim.keymap.set('i', '"', '""<Left>', { noremap = true })
-vim.keymap.set('i', "'", "''<Left>", { noremap = true })
+-- auto-pairs in insert mode are handled by mini.pairs (see init.lua)

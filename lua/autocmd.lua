@@ -3,11 +3,11 @@
 --                      AUTOCMDS
 -- 0=================================================0
 
-Augroup = vim.api.nvim_create_augroup("UserConfig", { clear = true })
+local augroup = vim.api.nvim_create_augroup("UserConfig", { clear = true })
 
 -- Format on save (ONLY real file buffers, ONLY when efm is attached)
 vim.api.nvim_create_autocmd("BufWritePre", {
-	group = Augroup,
+	group = augroup,
 	pattern = {
 		"*.lua",
 		"*.py",
@@ -62,7 +62,7 @@ vim.api.nvim_create_autocmd("BufWritePre", {
 })
 
 vim.api.nvim_create_autocmd("TextYankPost", {
-	group = Augroup,
+	group = augroup,
 	callback = function()
 		vim.hl.on_yank()
 	end,
@@ -70,7 +70,7 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 
 -- return to last cursor position
 vim.api.nvim_create_autocmd("BufReadPost", {
-	group = Augroup,
+	group = augroup,
 	desc = "Restore last cursor position",
 	callback = function()
 		if vim.o.diff then -- except in diff mode
@@ -91,7 +91,7 @@ vim.api.nvim_create_autocmd("BufReadPost", {
 
 -- wrap, linebreak and spellcheck on markdown and text files
 vim.api.nvim_create_autocmd("FileType", {
-	group = Augroup,
+	group = augroup,
 	pattern = { "markdown", "text", "gitcommit" },
 	callback = function()
 		vim.opt_local.wrap = true
