@@ -44,6 +44,18 @@
       "rev": "2a6940af80375532e5e9e7c1f2fc6319a1b7a69d",
       "src": "https://github.com/mason-org/mason.nvim"
     },
+    "mini.ai": {
+      "rev": "813d10a43d5d4eda4816e6a27eb6bf6250f75ea8",
+      "src": "https://github.com/echasnovski/mini.ai"
+    },
+    "mini.diff": {
+      "rev": "92385df93f81a0934e50c03615865041bc074b28",
+      "src": "https://github.com/echasnovski/mini.diff"
+    },
+    "mini.extra": {
+      "rev": "4384356a18a230de6f4c930a8fc720085c3fa0df",
+      "src": "https://github.com/echasnovski/mini.extra"
+    },
     "mini.nvim": {
       "rev": "9459d7f41ae77d909579dab0aea2bdd3210fac9f",
       "src": "https://github.com/nvim-mini/mini.nvim"
@@ -75,6 +87,11 @@
     "nvim-treesitter": {
       "rev": "4916d6592ede8c07973490d9322f187e07dfefac",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter",
+      "version": "'main'"
+    },
+    "nvim-treesitter-textobjects": {
+      "rev": "5c7b0263797dfd1bd6202f2b219f3b53a80b2187",
+      "src": "https://github.com/nvim-treesitter/nvim-treesitter-textobjects",
       "version": "'main'"
     },
     "nvim-web-devicons": {

@@ -93,9 +93,9 @@ local function mode()
 	return hl("StlMode_" .. info[2], " " .. info[1] .. " ")
 end
 
--- ── git (branch + diff stats, fetched async per buffer) ─────────────────
+-- ── git: branch (fetched async per buffer) + live diff counts (mini.diff) ─
 
-local function update_git(buf)
+local function update_branch(buf)
 	if not vim.api.nvim_buf_is_valid(buf) or vim.bo[buf].buftype ~= "" then
 		return
 	end
@@ -104,45 +104,29 @@ local function update_git(buf)
 	if not dir or not vim.uv.fs_stat(dir) then
 		return
 	end
-
-	local function set(key, value)
+	vim.system({ "git", "branch", "--show-current" }, { cwd = dir, text = true }, function(res)
 		vim.schedule(function()
 			if vim.api.nvim_buf_is_valid(buf) then
-				vim.b[buf][key] = value
+				vim.b[buf].stl_branch = res.code == 0 and vim.trim(res.stdout or "") or ""
 				redraw()
 			end
 		end)
-	end
-
-	vim.system({ "git", "branch", "--show-current" }, { cwd = dir, text = true }, function(res)
-		set("stl_branch", res.code == 0 and vim.trim(res.stdout or "") or "")
-	end)
-
-	if name == "" or not vim.uv.fs_stat(name) then
-		set("stl_diff", nil)
-		return
-	end
-	-- added/changed/removed line counts vs. the index, from the unified diff
-	vim.system({ "git", "diff", "-U0", "--no-color", "--no-ext-diff", "--", name }, { cwd = dir, text = true }, function(res)
-		if res.code ~= 0 then
-			return set("stl_diff", nil)
-		end
-		local added, changed, removed = 0, 0, 0
-		for old, new in (res.stdout or ""):gmatch("\n@@ %-%d+,?(%d*) %+%d+,?(%d*) @@") do
-			old, new = tonumber(old) or 1, tonumber(new) or 1
-			local common = math.min(old, new)
-			changed = changed + common
-			added = added + new - common
-			removed = removed + old - common
-		end
-		set("stl_diff", { added, changed, removed })
 	end)
 end
 
 vim.api.nvim_create_autocmd({ "BufEnter", "FocusGained", "BufWritePost" }, {
 	group = group,
 	callback = function(args)
-		update_git(args.buf)
+		update_branch(args.buf)
+	end,
+})
+
+-- mini.diff updates vim.b.minidiff_summary as you type
+vim.api.nvim_create_autocmd("User", {
+	group = group,
+	pattern = "MiniDiffUpdated",
+	callback = function()
+		vim.schedule(redraw)
 	end,
 })
 
@@ -152,16 +136,16 @@ local function git()
 		return ""
 	end
 	local out = { "\u{e725} " .. esc(branch) }
-	local d = vim.b.stl_diff
+	local d = vim.b.minidiff_summary
 	if d then
-		if d[1] > 0 then
-			table.insert(out, hl("StlAdded", "+" .. d[1]))
+		if (d.add or 0) > 0 then
+			table.insert(out, hl("StlAdded", "+" .. d.add))
 		end
-		if d[2] > 0 then
-			table.insert(out, hl("StlChanged", "~" .. d[2]))
+		if (d.change or 0) > 0 then
+			table.insert(out, hl("StlChanged", "~" .. d.change))
 		end
-		if d[3] > 0 then
-			table.insert(out, hl("StlRemoved", "-" .. d[3]))
+		if (d.delete or 0) > 0 then
+			table.insert(out, hl("StlRemoved", "-" .. d.delete))
 		end
 	end
 	return table.concat(out, " ")

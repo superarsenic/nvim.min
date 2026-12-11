@@ -16,6 +16,17 @@ vim.opt.expandtab = true   -- use spaces instead of tabs
 vim.opt.smartindent = true -- smart auto-indent
 vim.opt.autoindent = true  -- copy indent from current line
 vim.o.swapfile = false
+vim.o.undofile = true -- keep undo history after closing files
+vim.o.scrolloff = 8 -- keep context above/below the cursor
+vim.o.splitright = true
+vim.o.splitbelow = true
+vim.o.inccommand = "split" -- live preview of :s substitutions
+vim.o.updatetime = 250 -- faster CursorHold (default 4000ms)
+
+-- folds come from treesitter (see lua/treesitter.lua); start with all open
+vim.o.foldlevel = 99
+vim.o.foldlevelstart = 99
+vim.o.foldtext = "" -- show the folded line with its normal highlighting
 vim.o.winborder = "rounded" -- floats: pickers, hover, diagnostics, oil, mason
 vim.o.pumborder = "rounded" -- completion menu
 vim.o.laststatus = 3
@@ -56,10 +67,15 @@ vim.pack.add({
     { src = "https://github.com/stevearc/oil.nvim" },
     { src = "https://github.com/echasnovski/mini.pick" },
     { src = "https://github.com/echasnovski/mini.pairs" },
+    { src = "https://github.com/echasnovski/mini.extra" },
+    { src = "https://github.com/echasnovski/mini.diff" },
+    { src = "https://github.com/echasnovski/mini.ai" },
     { src = "https://github.com/folke/which-key.nvim" },
 
     -- treesitter / lsp / formatting
     { src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
+    -- only its queries are used (by mini.ai for function/class text objects)
+    { src = "https://github.com/nvim-treesitter/nvim-treesitter-textobjects", version = "main" },
     { src = "https://github.com/neovim/nvim-lspconfig" },
     { src = "https://github.com/mason-org/mason.nvim" },
     { src = "https://github.com/WhoIsSethDaniel/mason-tool-installer.nvim" },
@@ -68,8 +84,33 @@ vim.pack.add({
 
 require("mini.pick").setup()
 require("mini.pairs").setup()
+require("mini.extra").setup() -- extra pickers: diagnostics, lsp, git_hunks, keymaps...
+
+-- git change signs in the sign column; ]h/[h jump, gh/gH apply/reset, ih textobject
+require("mini.diff").setup({ view = { style = "sign" } })
+
+-- text objects: af/if function, ac/ic class (treesitter), plus mini.ai's
+-- defaults (a = argument, q = quote, b = bracket, ...)
+local ai = require("mini.ai")
+ai.setup({
+    n_lines = 500,
+    custom_textobjects = {
+        f = ai.gen_spec.treesitter({ a = "@function.outer", i = "@function.inner" }),
+        c = ai.gen_spec.treesitter({ a = "@class.outer", i = "@class.inner" }),
+    },
+})
+
 require("oil").setup()
-require("which-key").setup({ win = { border = vim.o.winborder } })
+
+local wk = require("which-key")
+wk.setup({ win = { border = vim.o.winborder } })
+wk.add({
+    { "<leader>b", group = "Buffers" },
+    { "<leader>l", group = "LSP" },
+    { "<leader>p", group = "Pick / path" },
+    { "<leader>s", group = "Splits" },
+    { "<leader>t", group = "Typst" },
+})
 
 require("treesitter")
 require("lsp")

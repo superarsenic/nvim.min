@@ -5,10 +5,11 @@
 
 local augroup = vim.api.nvim_create_augroup("UserConfig", { clear = true })
 
-vim.api.nvim_create_autocmd("TextYankPost", {
+-- briefly highlight yanked and pasted text
+vim.api.nvim_create_autocmd({ "TextYankPost", "TextPutPost" }, {
 	group = augroup,
 	callback = function()
-		vim.hl.on_yank()
+		vim.hl.hl_op()
 	end,
 })
 
