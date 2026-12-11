@@ -75,6 +75,33 @@ vim.diagnostic.config({
 -- built-in LSP completion (accept with <Tab> or <C-y>, navigate with <C-n>/<C-p>)
 vim.o.completeopt = "menu,menuone,noselect,popup,fuzzy"
 
+-- 'pumborder' only covers the menu itself; give the documentation window
+-- next to it the same border. LSP docs arrive asynchronously (resolve), so
+-- the window may only appear shortly after CompleteChanged: check again later.
+local function border_completion_docs()
+	if vim.fn.pumvisible() == 0 then
+		return
+	end
+	-- preview_winid is only returned when "selected" is requested
+	local win = vim.fn.complete_info({ "selected" }).preview_winid
+	if not (win and vim.api.nvim_win_is_valid(win)) then
+		return
+	end
+	local border = vim.api.nvim_win_get_config(win).border
+	if border == nil or border == "none" or (type(border) == "table" and border[1] == "") then
+		vim.api.nvim_win_set_config(win, { border = vim.o.pumborder })
+	end
+end
+
+vim.api.nvim_create_autocmd("CompleteChanged", {
+	group = vim.api.nvim_create_augroup("UserCompletionBorder", { clear = true }),
+	callback = function()
+		vim.schedule(border_completion_docs)
+		vim.defer_fn(border_completion_docs, 100)
+		vim.defer_fn(border_completion_docs, 400)
+	end,
+})
+
 -- <Tab>: accept completion (the first item if none is selected), otherwise
 -- jump to the next snippet placeholder, otherwise insert a tab
 vim.keymap.set({ "i", "s" }, "<Tab>", function()

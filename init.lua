@@ -16,7 +16,8 @@ vim.opt.expandtab = true   -- use spaces instead of tabs
 vim.opt.smartindent = true -- smart auto-indent
 vim.opt.autoindent = true  -- copy indent from current line
 vim.o.swapfile = false
-vim.o.winborder = "rounded"
+vim.o.winborder = "rounded" -- floats: pickers, hover, diagnostics, oil, mason
+vim.o.pumborder = "rounded" -- completion menu
 vim.o.laststatus = 3
 vim.o.cmdheight = 0
 
@@ -68,6 +69,7 @@ vim.pack.add({
 require("mini.pick").setup()
 require("mini.pairs").setup()
 require("oil").setup()
+require("which-key").setup({ win = { border = vim.o.winborder } })
 
 require("treesitter")
 require("lsp")
