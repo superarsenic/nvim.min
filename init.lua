@@ -74,6 +74,7 @@ require("which-key").setup({ win = { border = vim.o.winborder } })
 require("treesitter")
 require("lsp")
 require("format")
+require("typst_preview")
 
 vim.cmd("colorscheme vague")
 
