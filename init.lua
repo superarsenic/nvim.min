@@ -70,6 +70,7 @@ vim.pack.add({
     { src = "https://github.com/echasnovski/mini.extra" },
     { src = "https://github.com/echasnovski/mini.diff" },
     { src = "https://github.com/echasnovski/mini.ai" },
+    { src = "https://github.com/superarsenic/shackle.nvim" },
     { src = "https://github.com/folke/which-key.nvim" },
 
     -- treesitter / lsp / formatting
@@ -120,8 +121,7 @@ require("completion")
 require("format")
 require("typst_preview")
 
--- shackle: per-project file list (local plugin, developed in ~/dev/shackle.nvim)
-vim.opt.rtp:prepend(vim.fn.expand("~/dev/shackle.nvim"))
+-- shackle: per-project file list (own plugin, source in ~/dev/shackle.nvim)
 local shackle = require("shackle")
 vim.keymap.set("n", "<leader>a", shackle.add, { desc = "Shackle: add file" })
 vim.keymap.set("n", "<leader>m", shackle.toggle_menu, { desc = "Shackle: menu" })

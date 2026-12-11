@@ -111,6 +111,10 @@
       "rev": "74b06c6c75e4eeb3108ec01852001636d85a932b",
       "src": "https://github.com/nvim-lua/plenary.nvim"
     },
+    "shackle.nvim": {
+      "rev": "4f85c20c1d401a1be30034c89bda1310a30ca0d5",
+      "src": "https://github.com/superarsenic/shackle.nvim"
+    },
     "typst-preview.nvim": {
       "rev": "1c2e19486397be1c580b560fc50ee36abe329c46",
       "src": "https://github.com/chomosuke/typst-preview.nvim"
