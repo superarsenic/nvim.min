@@ -16,6 +16,7 @@ local parsers = {
 	"javascript", "typescript", "tsx", "jsdoc",
 	"svelte", "html", "css",
 	"json", "toml", "yaml",
+	"typst",
 	"markdown", "markdown_inline",
 	"regex", "diff", "gitcommit", "git_rebase", "gitignore",
 }

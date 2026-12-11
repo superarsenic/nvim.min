@@ -220,6 +220,7 @@ local icons = {
 	vue = "\u{f0844}", -- nf-md-vuejs
 	svelte = "\u{e697}",
 	astro = "\u{e6b3}", -- nf-seti-astro
+	typst = "\u{f0f6}", -- nf-fa-file_text_o
 }
 
 local function filetype()

@@ -36,7 +36,7 @@ vim.api.nvim_create_autocmd("BufReadPost", {
 -- wrap, linebreak and spellcheck on markdown and text files
 vim.api.nvim_create_autocmd("FileType", {
 	group = augroup,
-	pattern = { "markdown", "text", "gitcommit" },
+	pattern = { "markdown", "text", "gitcommit", "typst" },
 	callback = function()
 		vim.opt_local.wrap = true
 		vim.opt_local.linebreak = true

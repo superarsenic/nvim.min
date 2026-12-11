@@ -2,7 +2,7 @@
 --                     FORMATTING
 -- 0=================================================0
 -- Filetypes not listed fall back to the LSP's formatter (e.g. svelte, which
--- bundles prettier-plugin-svelte).
+-- bundles prettier-plugin-svelte, and typst via tinymist's typstyle).
 
 local conform = require("conform")
 

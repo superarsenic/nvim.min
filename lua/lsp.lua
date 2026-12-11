@@ -19,6 +19,7 @@ require("mason-tool-installer").setup({
 		"svelte-language-server",
 		"json-lsp",
 		"taplo",
+		"tinymist",
 		-- formatters / linters
 		"stylua",
 		"goimports",
@@ -51,6 +52,11 @@ vim.lsp.config("lua_ls", {
 	settings = { Lua = {} },
 })
 
+-- Typst: format with typstyle (bundled in tinymist, used via LSP formatting)
+vim.lsp.config("tinymist", {
+	settings = { formatterMode = "typstyle" },
+})
+
 vim.lsp.enable({
 	"lua_ls",
 	"basedpyright",
@@ -64,6 +70,7 @@ vim.lsp.enable({
 	"svelte",
 	"jsonls",
 	"taplo",
+	"tinymist",
 })
 
 vim.diagnostic.config({
