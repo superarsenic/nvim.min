@@ -76,5 +76,14 @@ require("lsp")
 require("format")
 require("typst_preview")
 
+-- tether: per-project file list (local plugin, developed in ~/dev/tether.nvim)
+vim.opt.rtp:prepend(vim.fn.expand("~/dev/tether.nvim"))
+local tether = require("tether")
+vim.keymap.set("n", "<leader>a", tether.add, { desc = "Tether: add file" })
+vim.keymap.set("n", "<leader>m", tether.toggle_menu, { desc = "Tether: menu" })
+for i = 1, 4 do
+    vim.keymap.set("n", "<leader>" .. i, function() tether.select(i) end, { desc = "Tether: file " .. i })
+end
+
 vim.cmd("colorscheme vague")
 
