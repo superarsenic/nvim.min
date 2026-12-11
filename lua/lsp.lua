@@ -82,10 +82,17 @@ vim.diagnostic.config({
 -- built-in LSP completion (accept with <Tab> or <C-y>, navigate with <C-n>/<C-p>)
 vim.o.completeopt = "menu,menuone,noselect,popup,fuzzy"
 
--- 'pumborder' only covers the menu itself; give the documentation window
--- next to it the same border. LSP docs arrive asynchronously (resolve), so
--- the window may only appear shortly after CompleteChanged: check again later.
-local function border_completion_docs()
+vim.o.pumheight = 8 -- at most 8 items tall
+
+-- The documentation window ("popup" in 'completeopt') opens beside the menu,
+-- which doesn't fit in a narrow (half-screen) editor. Move it under the menu
+-- (or above it when the menu opens above the cursor), as wide as the menu,
+-- with the same border. Neovim re-places the window when the selection
+-- changes and LSP docs arrive asynchronously, so while the menu is open a
+-- short timer keeps it where we want it.
+local DOCS_MAX_HEIGHT = 12
+
+local function place_completion_docs()
 	if vim.fn.pumvisible() == 0 then
 		return
 	end
@@ -94,18 +101,80 @@ local function border_completion_docs()
 	if not (win and vim.api.nvim_win_is_valid(win)) then
 		return
 	end
-	local border = vim.api.nvim_win_get_config(win).border
-	if border == nil or border == "none" or (type(border) == "table" and border[1] == "") then
-		vim.api.nvim_win_set_config(win, { border = vim.o.pumborder })
+	local cfg = vim.api.nvim_win_get_config(win)
+	if cfg.hide then
+		return
 	end
+	local pum = vim.fn.pum_getpos()
+	if not pum.row then
+		return
+	end
+
+	-- pum_getpos() (0.13): row is the top border row, col the first text
+	-- column, height/width the items area; add border and scrollbar
+	local pb = (vim.o.pumborder ~= "" and vim.o.pumborder ~= "none") and 1 or 0
+	local pum_top = pum.row
+	local pum_bottom = pum.row + pum.height + 2 * pb - 1
+	local pum_left = pum.col - pb
+	local outer_width = pum.width + (pum.scrollbar and 1 or 0) + 2 * pb
+
+	-- decide where it goes before touching the window
+	local cursor_row = vim.fn.screenpos(0, vim.fn.line("."), vim.fn.col(".")).row - 1
+	local screen_bottom = vim.o.lines - vim.o.cmdheight - (vim.o.laststatus > 0 and 1 or 0) - 1
+	local db = pb -- docs use the same border style as the menu
+	local below = pum_top > cursor_row
+	local avail = below and (screen_bottom - pum_bottom - 2 * db) or (pum_top - 2 * db)
+	if avail < 1 then
+		return -- no room; leave Neovim's placement
+	end
+
+	local width = math.min(math.max(outer_width - 2 * db, 20), vim.o.columns - 2 * db)
+	local col = math.max(math.min(pum_left, vim.o.columns - width - 2 * db), 0)
+
+	-- wrap at word boundaries, at the new width, then size the height to it
+	vim.wo[win].linebreak = true
+	if cfg.width ~= width then
+		vim.api.nvim_win_set_config(win, { width = width })
+	end
+	local text_height = vim.api.nvim_win_text_height(win, {}).all
+	local height = math.max(1, math.min(text_height, avail, DOCS_MAX_HEIGHT))
+	local row = below and (pum_bottom + 1) or (pum_top - height - 2 * db)
+
+	local want = { relative = "editor", row = row, col = col, width = width, height = height }
+	local border = cfg.border
+	local has_border = not (border == nil or border == "none" or (type(border) == "table" and border[1] == ""))
+	if not has_border then
+		want.border = vim.o.pumborder
+	end
+	if has_border and cfg.row == row and cfg.col == col and cfg.width == width and cfg.height == height then
+		return -- already in place
+	end
+	vim.api.nvim_win_set_config(win, want)
 end
 
+local docs_timer = assert(vim.uv.new_timer())
+local docs_group = vim.api.nvim_create_augroup("UserCompletionDocs", { clear = true })
+
 vim.api.nvim_create_autocmd("CompleteChanged", {
-	group = vim.api.nvim_create_augroup("UserCompletionBorder", { clear = true }),
+	group = docs_group,
 	callback = function()
-		vim.schedule(border_completion_docs)
-		vim.defer_fn(border_completion_docs, 100)
-		vim.defer_fn(border_completion_docs, 400)
+		vim.schedule(place_completion_docs)
+		if not docs_timer:is_active() then
+			docs_timer:start(20, 20, vim.schedule_wrap(function()
+				if vim.fn.pumvisible() == 0 then
+					docs_timer:stop()
+					return
+				end
+				place_completion_docs()
+			end))
+		end
+	end,
+})
+
+vim.api.nvim_create_autocmd({ "CompleteDone", "InsertLeave" }, {
+	group = docs_group,
+	callback = function()
+		docs_timer:stop()
 	end,
 })
 
