@@ -72,8 +72,26 @@ vim.diagnostic.config({
 	float = { source = "if_many" },
 })
 
--- built-in LSP completion (accept with <C-y>, navigate with <C-n>/<C-p>)
+-- built-in LSP completion (accept with <Tab> or <C-y>, navigate with <C-n>/<C-p>)
 vim.o.completeopt = "menu,menuone,noselect,popup,fuzzy"
+
+-- <Tab>: accept completion (the first item if none is selected), otherwise
+-- jump to the next snippet placeholder, otherwise insert a tab
+vim.keymap.set({ "i", "s" }, "<Tab>", function()
+	if vim.fn.pumvisible() == 1 then
+		return vim.fn.complete_info({ "selected" }).selected == -1 and "<C-n><C-y>" or "<C-y>"
+	elseif vim.snippet.active({ direction = 1 }) then
+		return "<Cmd>lua vim.snippet.jump(1)<CR>"
+	end
+	return "<Tab>"
+end, { expr = true, desc = "Accept completion / next snippet field" })
+
+vim.keymap.set({ "i", "s" }, "<S-Tab>", function()
+	if vim.snippet.active({ direction = -1 }) then
+		return "<Cmd>lua vim.snippet.jump(-1)<CR>"
+	end
+	return "<S-Tab>"
+end, { expr = true, desc = "Previous snippet field" })
 
 vim.api.nvim_create_autocmd("LspAttach", {
 	group = vim.api.nvim_create_augroup("UserLsp", { clear = true }),
