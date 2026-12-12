@@ -106,13 +106,18 @@ ai.setup({
 require("oil").setup()
 
 require("which-key").setup({
-	win = { border = vim.o.winborder, width = { max = 100 } }, -- not too wide on big screens
+	-- narrow and tall rather than wide: at most 80 columns (still room for
+	-- the 3 <leader> columns), up to 60% of the screen height
+	win = { border = vim.o.winborder, width = { max = 80 }, height = { min = 4, max = 0.6 } },
 	sort = { "manual", "mod" }, -- keep the order of lua/leader.lua
 	-- columns are at least 28% wide: the <leader> popup (short labels) gets
 	-- exactly 3 columns, one set of keys each (see lua/leader.lua); popups
 	-- with longer labels (e.g. after `y`) get wider columns instead of
 	-- cutting the text off
 	layout = { width = { min = 0.28 } },
+	-- which-key's Space icon has a trailing space, which made the "󱁐" in the
+	-- <leader> popup's title sit off-center
+	icons = { keys = { Space = "󱁐" } },
 })
 
 require("lsp") -- first: sets up mason (its bin dir goes on PATH)
