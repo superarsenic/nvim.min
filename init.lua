@@ -115,8 +115,8 @@ wk.add({
     { "<leader>t", group = "Typst" },
 })
 
+require("lsp") -- first: sets up mason (its bin dir goes on PATH)
 require("treesitter")
-require("lsp")
 require("completion")
 require("format")
 require("typst_preview")

@@ -7,28 +7,7 @@
 
 require("mason").setup()
 require("mason-tool-installer").setup({
-	ensure_installed = {
-		-- language servers
-		"lua-language-server",
-		"basedpyright",
-		"ruff",
-		"ols",
-		"gopls",
-		"bash-language-server",
-		"vtsls",
-		"svelte-language-server",
-		"json-lsp",
-		"taplo",
-		"tinymist",
-		-- formatters / linters
-		"stylua",
-		"goimports",
-		"shfmt",
-		"shellcheck", -- used by bash-language-server for diagnostics
-		"prettierd",
-		-- tools
-		"tree-sitter-cli",
-	},
+	ensure_installed = require("config.deps").mason, -- list lives in lua/config/deps.lua
 })
 
 -- Lua: teach lua_ls about the Neovim runtime when editing this config (or
