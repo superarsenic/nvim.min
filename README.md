@@ -5,7 +5,7 @@ A small Neovim config built on Neovim's own plugin manager (`vim.pack`).
 - **Languages:** Lua, Python, C/C++, Odin, Go, Rust, Bash, JS/TS (React/Solid),
   Svelte, JSON, TOML, Typst — LSP, treesitter highlighting/indent/folds and
   format on save.
-- **Plugins:** mini.pick (+ mini.extra), mini.pairs, mini.diff, mini.ai, oil,
+- **Plugins:** mini.pick (+ mini.extra), mini.pairs, mini.diff, mini.ai, mini.icons, oil,
   which-key, blink.cmp, conform, mason, nvim-treesitter,
   [shackle.nvim](https://github.com/superarsenic/shackle.nvim).
 - Custom statusline, typst live preview in the browser.

@@ -70,6 +70,7 @@ vim.pack.add({
 	{ src = "https://github.com/echasnovski/mini.extra" },
 	{ src = "https://github.com/echasnovski/mini.diff" },
 	{ src = "https://github.com/echasnovski/mini.ai" },
+	{ src = "https://github.com/echasnovski/mini.icons" },
 	{ src = "https://github.com/superarsenic/shackle.nvim" },
 	{ src = "https://github.com/folke/which-key.nvim" },
 
@@ -102,6 +103,9 @@ ai.setup({
 		c = ai.gen_spec.treesitter({ a = "@class.outer", i = "@class.inner" }),
 	},
 })
+
+-- file icons (Nerd Font) for oil, and which-key picks them up too
+require("mini.icons").setup()
 
 require("oil").setup()
 
