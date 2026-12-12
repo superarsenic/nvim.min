@@ -12,9 +12,9 @@ vim.o.cursorline = true
 vim.o.wrap = false
 vim.o.tabstop = 4
 vim.o.shiftwidth = 4
-vim.opt.expandtab = true   -- use spaces instead of tabs
+vim.opt.expandtab = true -- use spaces instead of tabs
 vim.opt.smartindent = true -- smart auto-indent
-vim.opt.autoindent = true  -- copy indent from current line
+vim.opt.autoindent = true -- copy indent from current line
 vim.o.swapfile = false
 vim.o.undofile = true -- keep undo history after closing files
 vim.o.scrolloff = 8 -- keep context above/below the cursor
@@ -46,43 +46,43 @@ vim.opt.maxmempattern = 20000 -- increase max memory
 -- rebuild treesitter parsers whenever nvim-treesitter is updated
 -- (must be defined before vim.pack.add)
 vim.api.nvim_create_autocmd("PackChanged", {
-    callback = function(ev)
-        local name, kind = ev.data.spec.name, ev.data.kind
-        if name == "nvim-treesitter" and kind == "update" then
-            if not ev.data.active then
-                vim.cmd.packadd("nvim-treesitter")
-            end
-            vim.cmd("TSUpdate")
-        end
-    end,
+	callback = function(ev)
+		local name, kind = ev.data.spec.name, ev.data.kind
+		if name == "nvim-treesitter" and kind == "update" then
+			if not ev.data.active then
+				vim.cmd.packadd("nvim-treesitter")
+			end
+			vim.cmd("TSUpdate")
+		end
+	end,
 })
 
 vim.pack.add({
-    -- colorschemes
-    { src = "https://github.com/nyoom-engineering/oxocarbon.nvim" },
-    { src = "https://github.com/vague-theme/vague.nvim.git"},
-    { src = "https://github.com/alljokecake/naysayer-theme.nvim"},
+	-- colorschemes
+	{ src = "https://github.com/nyoom-engineering/oxocarbon.nvim" },
+	{ src = "https://github.com/vague-theme/vague.nvim.git" },
+	{ src = "https://github.com/alljokecake/naysayer-theme.nvim" },
 
-    -- other
-    { src = "https://github.com/stevearc/oil.nvim" },
-    { src = "https://github.com/echasnovski/mini.pick" },
-    { src = "https://github.com/echasnovski/mini.pairs" },
-    { src = "https://github.com/echasnovski/mini.extra" },
-    { src = "https://github.com/echasnovski/mini.diff" },
-    { src = "https://github.com/echasnovski/mini.ai" },
-    { src = "https://github.com/superarsenic/shackle.nvim" },
-    { src = "https://github.com/folke/which-key.nvim" },
+	-- other
+	{ src = "https://github.com/stevearc/oil.nvim" },
+	{ src = "https://github.com/echasnovski/mini.pick" },
+	{ src = "https://github.com/echasnovski/mini.pairs" },
+	{ src = "https://github.com/echasnovski/mini.extra" },
+	{ src = "https://github.com/echasnovski/mini.diff" },
+	{ src = "https://github.com/echasnovski/mini.ai" },
+	{ src = "https://github.com/superarsenic/shackle.nvim" },
+	{ src = "https://github.com/folke/which-key.nvim" },
 
-    -- treesitter / lsp / formatting
-    { src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
-    -- only its queries are used (by mini.ai for function/class text objects)
-    { src = "https://github.com/nvim-treesitter/nvim-treesitter-textobjects", version = "main" },
-    { src = "https://github.com/neovim/nvim-lspconfig" },
-    { src = "https://github.com/mason-org/mason.nvim" },
-    { src = "https://github.com/WhoIsSethDaniel/mason-tool-installer.nvim" },
-    { src = "https://github.com/stevearc/conform.nvim" },
-    -- completion; 1.* pins to releases so the prebuilt fuzzy matcher is downloaded
-    { src = "https://github.com/saghen/blink.cmp", version = vim.version.range("1.*") },
+	-- treesitter / lsp / formatting
+	{ src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
+	-- only its queries are used (by mini.ai for function/class text objects)
+	{ src = "https://github.com/nvim-treesitter/nvim-treesitter-textobjects", version = "main" },
+	{ src = "https://github.com/neovim/nvim-lspconfig" },
+	{ src = "https://github.com/mason-org/mason.nvim" },
+	{ src = "https://github.com/WhoIsSethDaniel/mason-tool-installer.nvim" },
+	{ src = "https://github.com/stevearc/conform.nvim" },
+	-- completion; 1.* pins to releases so the prebuilt fuzzy matcher is downloaded
+	{ src = "https://github.com/saghen/blink.cmp", version = vim.version.range("1.*") },
 })
 
 require("mini.pick").setup()
@@ -96,21 +96,23 @@ require("mini.diff").setup({ view = { style = "sign" } })
 -- defaults (a = argument, q = quote, b = bracket, ...)
 local ai = require("mini.ai")
 ai.setup({
-    n_lines = 500,
-    custom_textobjects = {
-        f = ai.gen_spec.treesitter({ a = "@function.outer", i = "@function.inner" }),
-        c = ai.gen_spec.treesitter({ a = "@class.outer", i = "@class.inner" }),
-    },
+	n_lines = 500,
+	custom_textobjects = {
+		f = ai.gen_spec.treesitter({ a = "@function.outer", i = "@function.inner" }),
+		c = ai.gen_spec.treesitter({ a = "@class.outer", i = "@class.inner" }),
+	},
 })
 
 require("oil").setup()
 
 require("which-key").setup({
-    win = { border = vim.o.winborder, width = { max = 72 } }, -- compact on wide screens
-    sort = { "manual", "mod" }, -- keep the order of lua/leader.lua
-    -- always 3 columns (28% of the width each), so each column of the
-    -- <leader> popup holds one set of keys (see lua/leader.lua)
-    layout = { width = { min = 0.28, max = 0.28 } },
+	win = { border = vim.o.winborder, width = { max = 100 } }, -- not too wide on big screens
+	sort = { "manual", "mod" }, -- keep the order of lua/leader.lua
+	-- columns are at least 28% wide: the <leader> popup (short labels) gets
+	-- exactly 3 columns, one set of keys each (see lua/leader.lua); popups
+	-- with longer labels (e.g. after `y`) get wider columns instead of
+	-- cutting the text off
+	layout = { width = { min = 0.28 } },
 })
 
 require("lsp") -- first: sets up mason (its bin dir goes on PATH)
@@ -122,4 +124,3 @@ require("update")
 require("leader") -- all <leader> keys, after the plugins they use
 
 vim.cmd("colorscheme vague")
-
