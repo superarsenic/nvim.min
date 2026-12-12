@@ -8,6 +8,7 @@
 require("mason").setup()
 require("mason-tool-installer").setup({
 	ensure_installed = require("config.deps").mason, -- list lives in lua/config/deps.lua
+	run_on_start = not vim.g.bootstrapping, -- bootstrap.sh installs them itself
 })
 
 -- Lua: teach lua_ls about the Neovim runtime when editing this config (or

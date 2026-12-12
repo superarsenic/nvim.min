@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Set up everything this Neovim config needs.
 #
-#   ./bootstrap.sh            check system tools, then install plugins,
-#                             mason tools and treesitter parsers
+#   ./bootstrap.sh            check system tools, then install (or update to
+#                             the newest version) plugins, mason tools and
+#                             treesitter parsers
 #   ./bootstrap.sh --install  also install missing system tools first
 #                             (pacman on Arch/CachyOS, rustup for Rust tools)
 #   ./bootstrap.sh --check    only check system tools
@@ -19,7 +20,7 @@ case "${1:-}" in
 --install) mode=install ;;
 --check) mode=check ;;
 -h | --help)
-	sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
+	sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
 	exit 0
 	;;
 *)
@@ -116,4 +117,6 @@ fi
 
 echo
 echo "${bold}Setting up Neovim ($NVIM_APPNAME)...${reset}"
+# plugins first, in their own run, so the main run below loads the new code
+nvim --headless --cmd 'let g:bootstrapping = 1' -c 'lua vim.pack.update(nil, { force = true })' -c 'qall!'
 nvim --headless --cmd 'let g:bootstrapping = 1' -c 'lua require("config.bootstrap").run()'

@@ -21,11 +21,12 @@ git clone https://github.com/superarsenic/nvim.min ~/.config/nvim
 
 `bootstrap.sh` checks for the system tools the config needs, then installs
 the plugins, the language servers/formatters (mason) and the treesitter
-parsers, and reports anything that failed.
+parsers, and reports anything that failed. Run it again any time to update
+everything.
 
 | | |
 |---|---|
-| `./bootstrap.sh` | check system tools, then set up Neovim |
+| `./bootstrap.sh` | check system tools, then install / update everything in Neovim |
 | `./bootstrap.sh --install` | also install missing system tools (pacman on Arch/CachyOS, rustup for Rust tools) |
 | `./bootstrap.sh --check` | only check system tools |
 
@@ -35,6 +36,17 @@ what's missing. The dependency list lives in `lua/config/deps.lua`.
 Without the script, starting `nvim` also installs everything, in the
 background; treesitter parsers are built once mason has installed the
 tree-sitter CLI.
+
+### Versions
+
+Everything tracks the newest version: the plugin lock file
+(`nvim-pack-lock.json`) is not kept in git, and mason installs the latest
+release of each tool. Exceptions: blink.cmp follows its `1.*` releases (they
+come with a prebuilt fuzzy matcher), and treesitter parsers follow the
+revisions nvim-treesitter lists.
+
+`:Update` updates mason tools and parsers, then shows the plugin changes
+(`:w` to apply, `:q` to cancel); `:Update!` applies them without asking.
 
 ### System tools
 

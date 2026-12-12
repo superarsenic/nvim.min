@@ -120,6 +120,7 @@ require("treesitter")
 require("completion")
 require("format")
 require("typst_preview")
+require("update")
 
 -- shackle: per-project file list (own plugin, source in ~/dev/shackle.nvim)
 local shackle = require("shackle")
