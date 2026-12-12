@@ -58,22 +58,24 @@ and a [Nerd Font](https://www.nerdfonts.com/) for icons.
 
 ## Keys
 
-Leader is `<Space>`.
+Leader is `<Space>`; which-key shows the `<leader>` keys in three columns:
+navigation, shackle, editing. All of them are defined in `lua/leader.lua`.
 
 | Keys | |
 |---|---|
-| `<leader>f` / `<leader>g` / `<leader>bb` | files / live grep / buffers |
-| `<leader>r` | resume last picker |
-| `<leader>pd` `ps` `pS` `pg` `pk` | diagnostics, symbols (file/workspace), git changes, keymaps |
-| `<leader>e`, `-` | file explorer (oil), parent directory |
-| `<leader>a` / `<leader>m` / `<leader>1`–`4` | shackle: add file / menu / jump |
+| `<leader>f` / `g` / `e` | find files / grep / explorer (oil); `-` opens the parent directory |
+| `<leader>s` + `b` `h` `k` `d` `c` `r` | search: buffers, help, keymaps, diagnostics, git changes, resume |
+| `<leader>l` + `f` `s` `S` `d` `q` `h` | LSP: format, symbols, all symbols, line diagnostics, diagnostics list, inlay hints |
+| `<leader>lp` / `lP` | typst preview / stop (in typst files) |
+| `<leader>b` + `n` `p` `y` | buffers: next, previous, copy file path |
+| `<leader>a` / `m` / `1`–`4` | shackle: add file / menu / jump |
+| `<leader>w` `q` `o` `c` | write, quit, source file, clear search highlight |
+| `<leader>y` / `d` | copy / cut to the system clipboard |
+| `<leader>"` `'` `(` `{` `<` (visual) | wrap the selection |
 | `gd` `grr` `gri` `grn` `gra` `K` | definition, references, implementation, rename, code action, hover |
-| `<leader>lf` `ld` `lq` `lh` | format, line diagnostics, diagnostics list, inlay hints |
 | `]h` / `[h`, `gh` / `gH` | next/previous git change, stage/reset change |
 | `af` `if` `ac` `ic` | function / class text objects |
 | `<Tab>` / `<C-y>` | accept completion; `<C-f>`/`<C-b>` scroll docs |
-| `<leader>tp` / `<leader>ts` | typst preview / stop |
-| `<leader>y` / `<leader>d` | yank / delete to the system clipboard |
 
 `:FormatToggle` (or `:FormatToggle!` for the current buffer) turns format on
 save off and on.

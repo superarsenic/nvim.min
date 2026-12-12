@@ -7,7 +7,7 @@
 --
 --   :TypstPreview       start (or reopen) the preview for this file
 --   :TypstPreviewStop   stop it
---   <leader>tp / <leader>ts   same, in typst buffers
+--   <leader>lp / <leader>lP   same, in typst buffers (in the LSP / code group)
 
 local M = {}
 
@@ -84,12 +84,12 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		vim.api.nvim_buf_create_user_command(buf, "TypstPreviewStop", function()
 			M.stop(buf)
 		end, { desc = "Stop live preview" })
-		vim.keymap.set("n", "<leader>tp", function()
+		vim.keymap.set("n", "<leader>lp", function()
 			M.start(buf)
-		end, { buffer = buf, desc = "Typst: live preview" })
-		vim.keymap.set("n", "<leader>ts", function()
+		end, { buffer = buf, desc = "Preview" })
+		vim.keymap.set("n", "<leader>lP", function()
 			M.stop(buf)
-		end, { buffer = buf, desc = "Typst: stop preview" })
+		end, { buffer = buf, desc = "Stop preview" })
 	end,
 })
 

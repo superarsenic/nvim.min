@@ -93,10 +93,5 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		-- [d / ]d diagnostics, <C-s> (insert) signature help
 		map("gd", vim.lsp.buf.definition, "Go to definition")
 		map("gD", vim.lsp.buf.declaration, "Go to declaration")
-		map("<leader>ld", vim.diagnostic.open_float, "Line diagnostics")
-		map("<leader>lq", vim.diagnostic.setloclist, "Diagnostics to loclist")
-		map("<leader>lh", function()
-			vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = buf }), { bufnr = buf })
-		end, "Toggle inlay hints")
 	end,
 })

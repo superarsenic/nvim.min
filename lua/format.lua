@@ -34,9 +34,7 @@ conform.setup({
 	end,
 })
 
-vim.keymap.set({ "n", "x" }, "<leader>lf", function()
-	conform.format({ async = true })
-end, { desc = "Format buffer/selection" })
+-- <leader>lf (format) is in lua/leader.lua
 
 vim.api.nvim_create_user_command("FormatToggle", function(opts)
 	if opts.bang then

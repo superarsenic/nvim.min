@@ -105,14 +105,12 @@ ai.setup({
 
 require("oil").setup()
 
-local wk = require("which-key")
-wk.setup({ win = { border = vim.o.winborder } })
-wk.add({
-    { "<leader>b", group = "Buffers" },
-    { "<leader>l", group = "LSP" },
-    { "<leader>p", group = "Pick / path" },
-    { "<leader>s", group = "Splits" },
-    { "<leader>t", group = "Typst" },
+require("which-key").setup({
+    win = { border = vim.o.winborder, width = { max = 72 } }, -- compact on wide screens
+    sort = { "manual", "mod" }, -- keep the order of lua/leader.lua
+    -- always 3 columns (28% of the width each), so each column of the
+    -- <leader> popup holds one set of keys (see lua/leader.lua)
+    layout = { width = { min = 0.28, max = 0.28 } },
 })
 
 require("lsp") -- first: sets up mason (its bin dir goes on PATH)
@@ -121,14 +119,7 @@ require("completion")
 require("format")
 require("typst_preview")
 require("update")
-
--- shackle: per-project file list (own plugin, source in ~/dev/shackle.nvim)
-local shackle = require("shackle")
-vim.keymap.set("n", "<leader>a", shackle.add, { desc = "Shackle: add file" })
-vim.keymap.set("n", "<leader>m", shackle.toggle_menu, { desc = "Shackle: menu" })
-for i = 1, 4 do
-    vim.keymap.set("n", "<leader>" .. i, function() shackle.select(i) end, { desc = "Shackle: file " .. i })
-end
+require("leader") -- all <leader> keys, after the plugins they use
 
 vim.cmd("colorscheme vague")
 
