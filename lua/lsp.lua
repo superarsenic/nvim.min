@@ -37,11 +37,24 @@ vim.lsp.config("tinymist", {
 	settings = { formatterMode = "typstyle" },
 })
 
+-- C/C++: clangd uses the project's compile_commands.json / compile_flags.txt /
+-- .clangd when there is one. Without, C++ is checked as C++23 (clang's own
+-- default is C++17). That flag is invalid for C, so C++ files get their own
+-- clangd client with it and C files keep the plain one.
+vim.lsp.config("clangd", { filetypes = { "c", "c.doxygen", "objc" } })
+local clangd_cpp = vim.deepcopy(vim.lsp.config.clangd)
+clangd_cpp.filetypes = { "cpp", "cpp.doxygen", "objcpp", "cuda" }
+clangd_cpp.init_options = vim.tbl_extend("force", clangd_cpp.init_options or {}, {
+	fallbackFlags = { "-std=c++23" },
+})
+vim.lsp.config("clangd_cpp", clangd_cpp)
+
 vim.lsp.enable({
 	"lua_ls",
 	"basedpyright",
 	"ruff",
 	"clangd",
+	"clangd_cpp",
 	"ols",
 	"gopls",
 	"rust_analyzer",
