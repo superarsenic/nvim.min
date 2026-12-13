@@ -111,8 +111,9 @@ require("oil").setup()
 
 require("which-key").setup({
 	-- narrow and tall rather than wide: at most 80 columns (still room for
-	-- the 3 <leader> columns), up to 60% of the screen height
-	win = { border = vim.o.winborder, width = { max = 80 }, height = { min = 4, max = 0.6 } },
+	-- the 3 <leader> columns), up to 60% of the screen height; anchored to
+	-- the bottom-right corner (col = -1)
+	win = { border = vim.o.winborder, width = { max = 80 }, height = { min = 4, max = 0.6 }, col = -1 },
 	sort = { "manual", "mod" }, -- keep the order of lua/leader.lua
 	-- columns are at least 28% wide: the <leader> popup (short labels) gets
 	-- exactly 3 columns, one set of keys each (see lua/leader.lua); popups
