@@ -7,6 +7,23 @@
 
 local parsers = require("config.deps").parsers -- list lives in lua/config/deps.lua
 
+-- Blood isn't in nvim-treesitter's own list. Its queries are in queries/blood/,
+-- copied from editors/nvim in github.com/anomalyco/blood along with ftdetect/,
+-- ftplugin/, indent/ and lua/blood/. The parser is pinned to the revision they
+-- were written for: update both together.
+vim.api.nvim_create_autocmd("User", {
+	pattern = "TSUpdate",
+	group = vim.api.nvim_create_augroup("UserTreesitterParsers", { clear = true }),
+	callback = function()
+		require("nvim-treesitter.parsers").blood = {
+			install_info = {
+				url = "https://github.com/anomalyco/tree-sitter-blood",
+				revision = "53868306130cb4039580b2d12bf9d57684f93ab8",
+			},
+		}
+	end,
+})
+
 -- On a fresh machine the tree-sitter CLI isn't there yet: mason installs it
 -- (lua/lsp.lua, loaded before this file so mason's bin dir is on PATH), so
 -- install the parsers as soon as that finishes instead of failing now.
@@ -32,7 +49,9 @@ vim.api.nvim_create_autocmd("FileType", {
 		if not pcall(vim.treesitter.start, args.buf) then
 			return
 		end
-		vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+		if args.match ~= "blood" then -- has its own: indent/blood.lua
+			vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+		end
 		vim.wo[0][0].foldmethod = "expr"
 		vim.wo[0][0].foldexpr = "v:lua.vim.treesitter.foldexpr()"
 	end,

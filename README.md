@@ -4,7 +4,8 @@ A small Neovim config built on Neovim's own plugin manager (`vim.pack`).
 
 - **Languages:** Lua, Python, C/C++, Odin, Go, Rust, Bash, JS/TS (React/Solid),
   Svelte, JSON, TOML, Typst — LSP, treesitter highlighting/indent/folds and
-  format on save.
+  format on save. [Blood](https://blood-lang.org) too, except formatting, which
+  its language server doesn't offer yet.
 - **Plugins:** mini.pick (+ mini.extra), mini.pairs, mini.diff, mini.ai, mini.icons, oil,
   which-key, blink.cmp, conform, mason, nvim-treesitter,
   [shackle.nvim](https://github.com/superarsenic/shackle.nvim).
@@ -53,7 +54,7 @@ revisions nvim-treesitter lists.
 Required: `git`, `curl`, `unzip`, `tar`, `gzip`, a C compiler, `node`/`npm`,
 `python3`, `go`, `ripgrep`.
 Optional: `clangd`/`clang-format` (C/C++), `rust-analyzer`/`rustfmt` via
-rustup (Rust), `fd`, a clipboard tool (`wl-clipboard`/`xclip`), `xdg-open`,
+rustup (Rust), [`blood`](https://blood-lang.org) (Blood), `fd`, a clipboard tool (`wl-clipboard`/`xclip`), `xdg-open`,
 and a [Nerd Font](https://www.nerdfonts.com/) for icons.
 
 ## Keys

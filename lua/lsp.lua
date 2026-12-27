@@ -2,8 +2,8 @@
 --                         LSP
 -- 0=================================================0
 -- Server configs come from nvim-lspconfig (its lsp/*.lua files); binaries are
--- installed by mason. clangd, rust-analyzer and rustfmt come from the
--- system / rustup instead.
+-- installed by mason. clangd, rust-analyzer, rustfmt and blood come from the
+-- system / rustup / their own installer instead.
 
 require("mason").setup()
 require("mason-tool-installer").setup({
@@ -49,6 +49,15 @@ clangd_cpp.init_options = vim.tbl_extend("force", clangd_cpp.init_options or {},
 })
 vim.lsp.config("clangd_cpp", clangd_cpp)
 
+-- Blood: the server is part of the compiler (`blood lsp`). A workspace member
+-- belongs to its workspace, so look for that first.
+vim.lsp.config("blood", {
+	cmd = { "blood", "lsp" },
+	filetypes = { "blood" },
+	root_markers = { "workspace.blood", "package.blood", ".git" },
+	workspace_required = true, -- it only works inside a package
+})
+
 vim.lsp.enable({
 	"lua_ls",
 	"basedpyright",
@@ -64,6 +73,7 @@ vim.lsp.enable({
 	"jsonls",
 	"taplo",
 	"tinymist",
+	"blood",
 })
 
 vim.diagnostic.config({

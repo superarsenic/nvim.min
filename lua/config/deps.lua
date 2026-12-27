@@ -13,7 +13,8 @@ local M = {}
 M.nvim = "0.13"
 
 -- System tools. `bins` are alternatives (any one is enough); `pacman` is the
--- Arch/CachyOS package; `required = false` means only some features need it.
+-- Arch/CachyOS package; `url` is an install script, for tools without one;
+-- `required = false` means only some features need it.
 M.system = {
 	{ name = "git", bins = { "git" }, pacman = "git", required = true, why = "plugins (vim.pack), git signs/branch" },
 	{ name = "curl", bins = { "curl" }, pacman = "curl", required = true, why = "mason downloads" },
@@ -45,6 +46,13 @@ M.system = {
 		rustup = "rustfmt",
 		required = false,
 		why = "Rust formatting",
+	},
+	{
+		name = "blood",
+		bins = { "blood" },
+		url = "https://blood-lang.org/install.sh", -- not packaged: has its own installer
+		required = false,
+		why = "Blood LSP",
 	},
 	{ name = "fd", bins = { "fd" }, pacman = "fd", required = false, why = "faster file picker" },
 	{ name = "clipboard tool", bins = { "wl-copy", "xclip", "xsel" }, pacman = "wl-clipboard", required = false, why = '"+ register (<leader>y)' },
@@ -89,6 +97,7 @@ M.parsers = {
 	"svelte", "html", "css",
 	"json", "toml", "yaml",
 	"typst",
+	"blood",
 	"markdown", "markdown_inline",
 	"regex", "diff", "gitcommit", "git_rebase", "gitignore",
 }

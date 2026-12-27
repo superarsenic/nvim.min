@@ -11,7 +11,11 @@ local function install_hint(dep)
 	if dep.pacman then
 		table.insert(hints, "sudo pacman -S " .. dep.pacman)
 	end
-	table.insert(hints, "or run ./bootstrap.sh --install in the config directory")
+	if dep.url then
+		table.insert(hints, ("curl -fsSL %s | sh, then put ~/.blood/bin on your PATH"):format(dep.url))
+	else
+		table.insert(hints, "or run ./bootstrap.sh --install in the config directory")
+	end
 	return hints
 end
 
